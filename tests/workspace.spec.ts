@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import catalog from '../src/generated/catalog.json';
+import catalog from '../src/generated/catalog.json' with { type: 'json' };
 import type { Semester } from '../src/model';
 const sem = (catalog.semesters as unknown as Semester[]).find(a => a.number === 6)!;
 const subject = sem.subjects.find(a => a.code === 'PBERT604')!;

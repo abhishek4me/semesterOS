@@ -44,7 +44,7 @@ export function parseTopic(raw: string) {
         assets.add(t.href);
       }
       if (t.type === 'code') {
-        const lines = t.text.trim().split('\n').filter(Boolean);
+        const lines: string[] = t.text.trim().split('\n').filter(Boolean);
         if (t.lang === 'quiz' && (lines.length < 3 || lines.slice(1).filter(l => l.startsWith('* ')).length !== 1))
           fail('Quiz needs a question, two or more choices and one correct choice starting with * .');
         if (['flashcard', 'answer', 'steps', 'solution'].includes(t.lang || '') && lines.length < 2)
