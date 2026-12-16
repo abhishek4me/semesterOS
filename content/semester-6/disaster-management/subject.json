@@ -1,0 +1,9 @@
+{
+  "name": "Disaster Management",
+  "abbr": "DM",
+  "code": "OECET613",
+  "credits": 3,
+  "order": 6,
+  "accent": "dm",
+  "icon": "ShieldAlert"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Foundations of Data Science",
+  "abbr": "FDS",
+  "code": "PEERT633",
+  "credits": 3,
+  "order": 3,
+  "accent": "fds",
+  "icon": "ChartColumn",
+  "syllabusCredits": "4/3"
+}

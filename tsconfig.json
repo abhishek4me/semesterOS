@@ -1,0 +1,9 @@
+{
+ "compilerOptions": {
+  "target":"ES2023","lib":["ES2023","DOM","DOM.Iterable"],"strict":true,
+  "module":"ESNext","moduleResolution":"Bundler","jsx":"react-jsx","allowImportingTsExtensions":true,
+  "resolveJsonModule":true,"skipLibCheck":true,"noEmit":true,"types":["vite/client","node"],
+  "allowJs":true
+ },
+ "include":["src","vite.config.ts","tests","playwright.config.ts"]
+}

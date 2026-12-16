@@ -1,0 +1,9 @@
+{
+  "name": "Embedded Systems and IoT",
+  "abbr": "ESIoT",
+  "code": "PBERT604",
+  "credits": 4,
+  "order": 4,
+  "accent": "esi",
+  "icon": "Cpu"
+}

@@ -1,0 +1,81 @@
+import { test, expect } from '@playwright/test';
+import catalog from '../src/generated/catalog.json';
+import type { Semester } from '../src/model';
+const sem = (catalog.semesters as unknown as Semester[]).find(a => a.number === 6)!;
+const subject = sem.subjects.find(a => a.code === 'PBERT604')!;
+const moduleOne = subject.modules[0];
+const demo = moduleOne.topics.find(t => t.id === 'esi-m1-evolution-iot' && t.demo);
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('layout, fonts, keyboard and notes in ' + colorScheme, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const path of ['./', 'editor', 'revision', ...(demo ? [demo.url.slice(1) + '?slide=2'] : [])]) {
+      await page.goto(path);
+      await expect(page.locator('main h1,main h2,main h3').first()).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      expect(await page.evaluate(() => Array.from(document.fonts).some(x => x.family.includes('Quicksand') && x.status === 'loaded'))).toBeTruthy();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
+    }
+    await page.goto('./');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.skip')).toBeFocused();
+    await page.setViewportSize({ width: 720, height: 460 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
+  });
+}
+test('deep URL, resume, browser navigation, backup, search and offline', async ({ page, context }) => {
+  test.skip(!demo, 'Example replaced');
+  await page.goto(subject.url.slice(1));
+  await page.getByRole('link', { name: /Module 1/ }).first().click();
+  await page.getByRole('link', { name: /Evolution of IoT/ }).first().click();
+  await expect(page.locator('.prose h1')).toHaveText('Evolution of IoT');
+  await page.locator('body').press('ArrowRight');
+  await expect(page.locator('.prose h2')).toHaveText('What is IoT?');
+  await page.reload();
+  await expect(page.locator('.prose h2')).toHaveText('What is IoT?');
+  await page.keyboard.press('b');
+  await expect(page.getByRole('button', { name: 'Remove bookmark' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.prose h2')).toHaveText('Major Stages');
+  await page.goBack();
+  await expect(page.locator('.prose h2')).toHaveText('What is IoT?');
+  await page.goto('./');
+  await page.getByText('Resume learning').click();
+  await expect(page.locator('.prose h2')).toHaveText('What is IoT?');
+  await page.keyboard.press('Control+k');
+  await page.getByRole('textbox', { name: 'Search notes' }).fill('Major Stages');
+  await page.getByRole('dialog').getByRole('link', { name: /Major Stages/i }).first().click();
+  await expect(page.locator('.prose h2')).toHaveText('Major Stages');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByText('Export progress').click();
+  const path = await (await download).path();
+  page.on('dialog', d => d.accept());
+  await page.getByText('Reset progress').click();
+  await page.locator('dialog input[type=file]').setInputFiles(path);
+  await expect(page.getByText('Progress restored.')).toBeVisible();
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.getByRole('button', { name: /^Download$|Downloaded · Refresh/ }).first().click();
+  await expect(page.getByRole('status')).toContainText('downloaded', { timeout: 20000 });
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('.prose h2')).toHaveText('Major Stages');
+  await expect(page.getByRole('button', { name: 'Remove bookmark' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.drawing svg')).toBeVisible({ timeout: 20000 });
+});
+test('author a note, restore the draft and export Markdown', async ({ page }) => {
+  await page.goto('editor');
+  await page.getByLabel('Topic title').fill('Local test');
+  await page.getByLabel('Markdown', { exact: true }).fill('# Local test\n\nHello');
+  await page.getByRole('button', { name: 'Add slide' }).click();
+  await page.getByLabel('Markdown', { exact: true }).fill('## Test slide');
+  await expect(page.locator('.preview h2')).toHaveText('Test slide');
+  await expect(page.getByText(/Draft saved/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Topic title')).toHaveValue('Local test');
+  const file = page.waitForEvent('download');
+  await page.getByText('Export Markdown').click();
+  expect((await file).suggestedFilename()).toContain('local-test.md');
+});

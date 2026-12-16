@@ -1,0 +1,26 @@
+{
+  "name": "semester-os", "private": true, "version": "1.0.0", "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "node scripts/content.mjs && vite",
+    "validate": "node scripts/content.mjs",
+    "check": "npm run validate && tsc --noEmit",
+    "build": "npm run check && vite build",
+    "preview": "vite preview",
+    "test": "npm run validate && vitest run tests/unit.test.ts",
+    "e2e": "playwright test",
+    "publish:notes": "node scripts/publish.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.6", "react-dom": "^19.2.6", "react-router-dom": "^7.13.0",
+    "lucide-react": "^1.31.0", "motion": "^12.35.0", "marked": "^17.0.0",
+    "dompurify": "^3.3.2", "confbox": "0.2.2", "katex": "^0.16.33",
+    "mermaid": "^11.12.3", "highlight.js": "^11.11.1",
+    "fuse.js": "^7.1.0", "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3", "vite": "^8.0.13", "@vitejs/plugin-react": "^6.0.2",
+    "@types/node": "^24.0.0", "@types/react": "^19.2.14", "@types/react-dom": "^19.2.3",
+    "@tailwindcss/vite": "^4.2.1", "tailwindcss": "^4.2.1", "vitest": "^4.1.0", "@playwright/test": "^1.58.0"
+  }
+}

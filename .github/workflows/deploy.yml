@@ -1,0 +1,61 @@
+name: SemesterOS Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: semester-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Bootstrap lockfile on an uninitialised checkout
+        if: hashFiles('package-lock.json') == ''
+        run: npm install --package-lock-only --ignore-scripts
+      - run: npm ci
+      - name: Set Pages project path
+        run: |
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [[ "$repo" == *.github.io ]]; then echo 'PAGES_BASE=/' >> "$GITHUB_ENV"
+          else echo "PAGES_BASE=/$repo/" >> "$GITHUB_ENV"; fi
+      - name: Restore optional personal Author webfonts
+        env:
+          REGULAR_A: ${{ secrets.AUTHOR_REGULAR_A }}
+          REGULAR_B: ${{ secrets.AUTHOR_REGULAR_B }}
+          ITALIC_A: ${{ secrets.AUTHOR_ITALIC_A }}
+          ITALIC_B: ${{ secrets.AUTHOR_ITALIC_B }}
+        run: |
+          if [[ -n "$REGULAR_A" && -n "$REGULAR_B" && -n "$ITALIC_A" && -n "$ITALIC_B" ]]; then
+            printf '%s%s' "$REGULAR_A" "$REGULAR_B" | base64 --decode > src/assets/fonts/Author-Variable.woff2
+            printf '%s%s' "$ITALIC_A" "$ITALIC_B" | base64 --decode > src/assets/fonts/Author-VariableItalic.woff2
+          fi
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4

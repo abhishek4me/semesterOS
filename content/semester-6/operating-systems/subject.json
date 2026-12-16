@@ -1,0 +1,9 @@
+{
+  "name": "Operating Systems",
+  "abbr": "OS",
+  "code": "PCERT601",
+  "credits": 4,
+  "order": 1,
+  "accent": "os",
+  "icon": "Monitor"
+}

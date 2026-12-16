@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SemesterOS — Learn daily. Revise effortlessly. Explore lecture notes, interactive slides, flashcards and revision tools.">
+<meta name="theme-color" content="#0b132b">
+<link rel="icon" href="%BASE_URL%mark.svg">
+<link rel="manifest" href="%BASE_URL%manifest.webmanifest">
+<link rel="preload" href="/src/assets/fonts/Quicksand-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<title>SemesterOS · Learn daily. Revise effortlessly.</title>
+<script>
+try{const pref=localStorage.getItem('semester-theme');document.documentElement.dataset.theme=pref==='dark'||(pref!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch{}
+</script>
+</head>
+<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "Data Communication and Networking",
+  "abbr": "DCN",
+  "code": "PCERT602",
+  "credits": 3,
+  "order": 2,
+  "accent": "dcn",
+  "icon": "Network"
+}

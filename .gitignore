@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.font-work/
+*.zip
+.local/
+.env*
+.DS_Store
+src/assets/fonts/Author*.woff2
+src/assets/fonts/active.css
+public/library/
+public/OFL.txt
+src/generated/
+playwright-report/
+test-results/
+*.tsbuildinfo
+drafts/
+Preview.html
